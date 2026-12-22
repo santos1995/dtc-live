@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DTC Group - CCTV Dashboard</title>
+<style>body{font-family:system-ui,Arial;background:#0f172a;color:#e2e8f0;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center}a{color:#38bdf8}</style>
+</head><body><div><h2>DTC Group CCTV Dashboard</h2><p id="m">Opening live dashboard...</p></div>
+<script>
+// The CCTV PC updates link.txt whenever its tunnel address changes; this page always forwards to the latest one.
+const API = "https://api.github.com/repos/santos1995/dtc-live/contents/link.txt";
+const ok = u => /^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/?$/.test(u);
+async function latest() {
+  try { const r = await fetch(API + "?t=" + Date.now(), {cache: "no-store"});
+        if (r.ok) { const u = atob((await r.json()).content.replace(/\s/g, "")).trim(); if (ok(u)) return u; } } catch (e) {}
+  const r = await fetch("link.txt?t=" + Date.now(), {cache: "no-store"});
+  const u = (await r.text()).trim(); if (ok(u)) return u;
+  throw new Error("no link");
+}
+latest().then(u => location.replace(u))
+  .catch(() => document.getElementById("m").innerHTML = "Dashboard is offline right now (CCTV PC off or restarting). Please try again in 2 minutes.");
+</script></body></html>
